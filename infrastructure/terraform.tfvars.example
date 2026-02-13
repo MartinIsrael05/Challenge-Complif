@@ -1,0 +1,4 @@
+aws_region      = "us-east-1"
+project_name    = "complif-kyb"
+backend_ami_id  = "ami-xxxxxxxxxxxxxxxxx"
+db_password     = "replace_me_securely"

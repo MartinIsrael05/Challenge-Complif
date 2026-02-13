@@ -1,0 +1,215 @@
+{
+  "info": {
+    "name": "Complif KYB API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Postman collection for Complif KYB challenge"
+  },
+  "item": [
+    {
+      "name": "Auth - Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@complif.local\",\n  \"password\": \"Complif123!\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "login"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.accessToken) { pm.collectionVariables.set('token', json.accessToken); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth - Logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/logout",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "logout"]
+        }
+      }
+    },
+    {
+      "name": "Businesses - Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Demo Corp\",\n  \"country\": \"VE\",\n  \"industry\": \"crypto\",\n  \"taxId\": \"30-44444444-4\",\n  \"hasRequiredDocument\": false\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/businesses",
+          "host": ["{{baseUrl}}"],
+          "path": ["businesses"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.id) { pm.collectionVariables.set('businessId', json.id); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Businesses - List",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/businesses?page=1&limit=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["businesses"],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "limit", "value": "10" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Businesses - Get by ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/businesses/{{businessId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["businesses", "{{businessId}}"]
+        }
+      }
+    },
+    {
+      "name": "Businesses - Update Status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"approved\",\n  \"note\": \"Manual compliance review\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/businesses/{{businessId}}/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["businesses", "{{businessId}}", "status"]
+        }
+      }
+    },
+    {
+      "name": "Businesses - Upload Document",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Tax Certificate\",\n  \"documentType\": \"tax_certificate\",\n  \"mimeType\": \"application/pdf\",\n  \"url\": \"https://example.com/documents/tax-certificate.pdf\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/businesses/{{businessId}}/documents",
+          "host": ["{{baseUrl}}"],
+          "path": ["businesses", "{{businessId}}", "documents"]
+        }
+      }
+    },
+    {
+      "name": "Businesses - List Documents",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/businesses/{{businessId}}/documents",
+          "host": ["{{baseUrl}}"],
+          "path": ["businesses", "{{businessId}}", "documents"]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "businessId",
+      "value": ""
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BusinessStatus {
+  pending
+  in_review
+  approved
+  rejected
+}
+
+enum UserRole {
+  admin
+  viewer
+}
+
+enum DocumentType {
+  incorporation_certificate
+  tax_certificate
+  bank_statement
+  shareholder_registry
+  other
+}
+
+model User {
+  id             String          @id @default(uuid())
+  email          String          @unique
+  passwordHash   String
+  role           UserRole
+  sessionVersion Int             @default(1)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  statusChanges  StatusHistory[]
+}
+
+model Business {
+  id                  String         @id @default(uuid())
+  name                String
+  country             String
+  industry            String
+  taxId               String         @unique
+  hasRequiredDocument Boolean        @default(false)
+  riskScore           Int
+  status              BusinessStatus @default(pending)
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  documents           Document[]
+  statusHistory       StatusHistory[]
+
+  @@index([name])
+  @@index([country])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Document {
+  id           String       @id @default(uuid())
+  businessId   String
+  name         String
+  documentType DocumentType
+  mimeType     String
+  url          String
+  createdAt    DateTime     @default(now())
+  business     Business     @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId])
+  @@index([documentType])
+}
+
+model StatusHistory {
+  id             String         @id @default(uuid())
+  businessId     String
+  previousStatus BusinessStatus?
+  newStatus      BusinessStatus
+  note           String?
+  changedById    String?
+  changedAt      DateTime       @default(now())
+  business       Business       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  changedBy      User?          @relation(fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([businessId, changedAt])
+  @@index([changedById])
+}

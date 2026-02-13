@@ -1,0 +1,36 @@
+[
+  {
+    "type": "text",
+    "label": "Business Name",
+    "name": "name",
+    "required": true,
+    "placeholder": "Acme Fintech SRL"
+  },
+  {
+    "type": "text",
+    "label": "Country (ISO-2)",
+    "name": "country",
+    "required": true,
+    "placeholder": "AR"
+  },
+  {
+    "type": "text",
+    "label": "Industry",
+    "name": "industry",
+    "required": true,
+    "placeholder": "fintech"
+  },
+  {
+    "type": "text",
+    "label": "Tax ID",
+    "name": "taxId",
+    "required": true,
+    "placeholder": "30-12345678-9"
+  },
+  {
+    "type": "checkbox",
+    "label": "Has required onboarding document",
+    "name": "hasRequiredDocument",
+    "required": false
+  }
+]
