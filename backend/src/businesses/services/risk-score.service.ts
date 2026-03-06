@@ -3,26 +3,39 @@ import { Injectable } from '@nestjs/common';
 interface RiskScoreInput {
   country: string;
   industry: string;
-  hasRequiredDocument: boolean;
+  isDocumentationComplete: boolean;
 }
 
 @Injectable()
 export class RiskScoreService {
-  private readonly highRiskCountries = new Set(['VE', 'IR', 'KP', 'SY']);
-  private readonly highRiskIndustries = new Set(['brokerage', 'crypto', 'gambling', 'weapons']);
+  private readonly highRiskCountries = new Set(['VE', 'PA', 'KY', 'VG']);
+  private readonly highRiskIndustries = new Set([
+    'construction',
+    'security',
+    'exchange_house',
+    'casino'
+  ]);
+
+  isHighRiskCountry(country: string): boolean {
+    return this.highRiskCountries.has(country.toUpperCase());
+  }
+
+  isHighRiskIndustry(industry: string): boolean {
+    return this.highRiskIndustries.has(industry.toLowerCase());
+  }
 
   calculate(input: RiskScoreInput): number {
     let score = 0;
 
-    if (this.highRiskCountries.has(input.country.toUpperCase())) {
+    if (this.isHighRiskCountry(input.country)) {
       score += 40;
     }
 
-    if (this.highRiskIndustries.has(input.industry.toLowerCase())) {
+    if (this.isHighRiskIndustry(input.industry)) {
       score += 30;
     }
 
-    if (!input.hasRequiredDocument) {
+    if (!input.isDocumentationComplete) {
       score += 20;
     }
 

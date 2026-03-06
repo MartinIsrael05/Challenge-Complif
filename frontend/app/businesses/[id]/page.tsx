@@ -184,6 +184,7 @@ export default function BusinessDetailPage() {
                   <select value={docType} onChange={(event) => setDocType(event.target.value)}>
                     <option value="incorporation_certificate">Incorporation certificate</option>
                     <option value="tax_certificate">Tax certificate</option>
+                    <option value="insurance_policy">Insurance policy</option>
                     <option value="bank_statement">Bank statement</option>
                     <option value="shareholder_registry">Shareholder registry</option>
                     <option value="other">Other</option>

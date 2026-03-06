@@ -58,4 +58,4 @@
 
 3. **Estado inicial con documentos iniciales opcionales**
 - DTO permite `initialDocuments`, pero no es obligatorio.
-- Para scoring se usa `hasRequiredDocument`; si falta, suma `+20`.
+- Para scoring se valida completitud del set requerido (`tax_certificate`, `incorporation_certificate`, `insurance_policy`); si falta alguno, suma `+20`.

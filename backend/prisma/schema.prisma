@@ -22,6 +22,7 @@ enum UserRole {
 enum DocumentType {
   incorporation_certificate
   tax_certificate
+  insurance_policy
   bank_statement
   shareholder_registry
   other

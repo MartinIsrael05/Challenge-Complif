@@ -94,6 +94,7 @@ npm run dev
 - `POST /businesses`
 - `GET /businesses`
 - `GET /businesses/:id`
+- `GET /businesses/:id/risk`
 - `PATCH /businesses/:id/status`
 - `POST /businesses/:id/documents`
 - `GET /businesses/:id/documents`
@@ -102,7 +103,7 @@ npm run dev
 Al crear empresa:
 - Pais de alto riesgo: `+40`
 - Industria de alto riesgo: `+30`
-- Falta documento requerido: `+20`
+- Falta de documentacion requerida completa (`tax_certificate`, `incorporation_certificate`, `insurance_policy`): `+20`
 - Score acotado `0..100`
 - Si `score > 70`, estado inicial: `in_review`
 

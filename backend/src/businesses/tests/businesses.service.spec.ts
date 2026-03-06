@@ -36,7 +36,7 @@ describe('BusinessesService', () => {
       id: 'business-id',
       name: 'Risky Corp',
       country: 'VE',
-      industry: 'crypto',
+      industry: 'construction',
       taxId: '30-12345678-9',
       hasRequiredDocument: false,
       riskScore: 90,
@@ -57,9 +57,8 @@ describe('BusinessesService', () => {
       {
         name: 'Risky Corp',
         country: 'VE',
-        industry: 'crypto',
-        taxId: '30-12345678-9',
-        hasRequiredDocument: false
+        industry: 'construction',
+        taxId: '30-12345678-9'
       },
       {
         userId: 'admin-id',
@@ -74,6 +73,62 @@ describe('BusinessesService', () => {
       expect.objectContaining({
         data: expect.objectContaining({
           newStatus: BusinessStatus.in_review
+        })
+      })
+    );
+  });
+
+  it('should mark documentation as complete when all required documents are present', async () => {
+    txMock.business.create.mockResolvedValue({
+      id: 'business-id-2',
+      name: 'Safe Corp',
+      country: 'US',
+      industry: 'retail',
+      taxId: '30-87654321-0',
+      hasRequiredDocument: true,
+      riskScore: 0,
+      status: BusinessStatus.pending
+    });
+
+    await service.create(
+      {
+        name: 'Safe Corp',
+        country: 'US',
+        industry: 'retail',
+        taxId: '30-87654321-0',
+        initialDocuments: [
+          {
+            name: 'Tax Certificate',
+            documentType: 'tax_certificate',
+            mimeType: 'application/pdf',
+            url: 'https://example.com/tax-certificate.pdf'
+          },
+          {
+            name: 'Incorporation Certificate',
+            documentType: 'incorporation_certificate',
+            mimeType: 'application/pdf',
+            url: 'https://example.com/incorporation-certificate.pdf'
+          },
+          {
+            name: 'Insurance Policy',
+            documentType: 'insurance_policy',
+            mimeType: 'application/pdf',
+            url: 'https://example.com/insurance-policy.pdf'
+          }
+        ]
+      },
+      {
+        userId: 'admin-id',
+        email: 'admin@complif.local',
+        role: 'admin'
+      }
+    );
+
+    expect(txMock.business.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          hasRequiredDocument: true,
+          riskScore: 0
         })
       })
     );

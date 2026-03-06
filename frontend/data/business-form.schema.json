@@ -28,9 +28,24 @@
     "placeholder": "30-12345678-9"
   },
   {
-    "type": "checkbox",
-    "label": "Has required onboarding document",
-    "name": "hasRequiredDocument",
-    "required": false
+    "type": "text",
+    "label": "Tax Certificate URL (PDF)",
+    "name": "taxCertificateUrl",
+    "required": false,
+    "placeholder": "https://example.com/tax-certificate.pdf"
+  },
+  {
+    "type": "text",
+    "label": "Incorporation Certificate URL (PDF)",
+    "name": "incorporationCertificateUrl",
+    "required": false,
+    "placeholder": "https://example.com/incorporation-certificate.pdf"
+  },
+  {
+    "type": "text",
+    "label": "Insurance Policy URL (PDF)",
+    "name": "insurancePolicyUrl",
+    "required": false,
+    "placeholder": "https://example.com/insurance-policy.pdf"
   }
 ]

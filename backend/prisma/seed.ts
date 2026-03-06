@@ -15,7 +15,7 @@ const businessesSeed = [
   { name: 'Quantum Holdings', country: 'US', industry: 'holding', taxId: '28-90123456-7' },
   { name: 'Riverstone Health', country: 'MX', industry: 'healthcare', taxId: '29-01234567-8' },
   { name: 'Atlas Energy Group', country: 'VE', industry: 'energy', taxId: '30-11223344-5' },
-  { name: 'Orion Securities', country: 'AR', industry: 'brokerage', taxId: '30-22334455-6' },
+  { name: 'Orion Securities', country: 'AR', industry: 'security', taxId: '30-22334455-6' },
   { name: 'Nova Agro', country: 'CO', industry: 'agriculture', taxId: '30-33445566-7' },
   { name: 'Helix Bio Labs', country: 'US', industry: 'biotech', taxId: '30-44556677-8' },
   { name: 'Urban Mobility LATAM', country: 'PE', industry: 'transport', taxId: '30-55667788-9' },
@@ -27,8 +27,8 @@ const businessesSeed = [
 ];
 
 function calculateSeedRisk(country: string, industry: string, hasRequiredDocument = false): number {
-  const highRiskCountries = new Set(['VE', 'IR', 'KP', 'SY']);
-  const highRiskIndustries = new Set(['brokerage', 'crypto', 'gambling', 'weapons']);
+  const highRiskCountries = new Set(['VE', 'PA', 'KY', 'VG']);
+  const highRiskIndustries = new Set(['construction', 'security', 'exchange_house', 'casino']);
 
   let risk = 0;
   if (highRiskCountries.has(country.toUpperCase())) risk += 40;

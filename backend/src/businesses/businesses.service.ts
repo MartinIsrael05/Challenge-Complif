@@ -3,7 +3,7 @@ import {
   Injectable,
   NotFoundException
 } from '@nestjs/common';
-import { BusinessStatus, Prisma } from '@prisma/client';
+import { BusinessStatus, DocumentType, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBusinessDto } from './dto/create-business.dto';
 import { QueryBusinessesDto } from './dto/query-businesses.dto';
@@ -17,6 +17,12 @@ import { TaxIdValidationService } from './services/tax-id-validation.service';
 
 @Injectable()
 export class BusinessesService {
+  private readonly requiredDocumentTypes: DocumentType[] = [
+    DocumentType.tax_certificate,
+    DocumentType.incorporation_certificate,
+    DocumentType.insurance_policy
+  ];
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly notificationsGateway: NotificationsGateway,
@@ -25,6 +31,11 @@ export class BusinessesService {
     private readonly taxIdValidationService: TaxIdValidationService
   ) {}
 
+  private isDocumentationComplete(documentTypes: DocumentType[]): boolean {
+    const availableTypes = new Set(documentTypes);
+    return this.requiredDocumentTypes.every((requiredType) => availableTypes.has(requiredType));
+  }
+
   async create(dto: CreateBusinessDto, user: AuthenticatedUser) {
     const taxIdIsValid = await this.taxIdValidationService.validateTaxId(dto.taxId);
 
@@ -32,11 +43,12 @@ export class BusinessesService {
       throw new BadRequestException('Tax ID validation failed in external service');
     }
 
-    const hasRequiredDocument = dto.hasRequiredDocument ?? false;
+    const initialDocumentTypes = dto.initialDocuments?.map((doc) => doc.documentType) ?? [];
+    const hasRequiredDocument = this.isDocumentationComplete(initialDocumentTypes);
     const riskScore = this.riskScoreService.calculate({
       country: dto.country,
       industry: dto.industry,
-      hasRequiredDocument
+      isDocumentationComplete: hasRequiredDocument
     });
 
     const status = riskScore > 70 ? BusinessStatus.in_review : BusinessStatus.pending;
@@ -204,14 +216,49 @@ export class BusinessesService {
       }
     });
 
-    if (!business.hasRequiredDocument) {
-      await this.prisma.business.update({
-        where: { id },
-        data: { hasRequiredDocument: true }
-      });
-    }
+    const allDocuments = await this.prisma.document.findMany({
+      where: { businessId: id },
+      select: { documentType: true }
+    });
+
+    const hasRequiredDocument = this.isDocumentationComplete(
+      allDocuments.map((entry) => entry.documentType)
+    );
+
+    const recalculatedRiskScore = this.riskScoreService.calculate({
+      country: business.country,
+      industry: business.industry,
+      isDocumentationComplete: hasRequiredDocument
+    });
+
+    await this.prisma.business.update({
+      where: { id },
+      data: {
+        hasRequiredDocument,
+        riskScore: recalculatedRiskScore
+      }
+    });
 
     return document;
+  }
+
+  async getRisk(id: string) {
+    const business = await this.prisma.business.findUnique({ where: { id } });
+
+    if (!business) {
+      throw new NotFoundException('Business not found');
+    }
+
+    return {
+      businessId: business.id,
+      riskScore: business.riskScore,
+      requiresManualReview: business.riskScore > 70,
+      factors: {
+        highRiskCountry: this.riskScoreService.isHighRiskCountry(business.country),
+        highRiskIndustry: this.riskScoreService.isHighRiskIndustry(business.industry),
+        missingRequiredDocument: !business.hasRequiredDocument
+      }
+    };
   }
 
   async findDocuments(id: string) {

@@ -66,9 +66,8 @@ describe('KYB Flow (e2e)', () => {
       .send({
         name: 'E2E Capital',
         country: 'VE',
-        industry: 'crypto',
-        taxId: '30-33333333-3',
-        hasRequiredDocument: false
+        industry: 'construction',
+        taxId: '30-33333333-3'
       })
       .expect(201);
 

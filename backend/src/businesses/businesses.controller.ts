@@ -46,6 +46,13 @@ export class BusinessesController {
     return this.businessesService.findOne(id);
   }
 
+  @Get(':id/risk')
+  @Roles('admin', 'viewer')
+  @ApiOperation({ summary: 'Get risk score breakdown for a business' })
+  getRisk(@Param('id') id: string) {
+    return this.businessesService.getRisk(id);
+  }
+
   @Patch(':id/status')
   @Roles('admin')
   @ApiOperation({ summary: 'Update business status and emit websocket notification' })

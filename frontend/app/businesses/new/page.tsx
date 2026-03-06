@@ -22,9 +22,37 @@ export default function CreateBusinessPage() {
       return;
     }
 
+    const taxCertificateUrl = String(payload.taxCertificateUrl ?? '').trim();
+    const incorporationCertificateUrl = String(payload.incorporationCertificateUrl ?? '').trim();
+    const insurancePolicyUrl = String(payload.insurancePolicyUrl ?? '').trim();
+
+    const initialDocuments = [
+      {
+        name: 'Tax Certificate',
+        documentType: 'tax_certificate',
+        mimeType: 'application/pdf',
+        url: taxCertificateUrl
+      },
+      {
+        name: 'Incorporation Certificate',
+        documentType: 'incorporation_certificate',
+        mimeType: 'application/pdf',
+        url: incorporationCertificateUrl
+      },
+      {
+        name: 'Insurance Policy',
+        documentType: 'insurance_policy',
+        mimeType: 'application/pdf',
+        url: insurancePolicyUrl
+      }
+    ].filter((entry) => entry.url);
+
     const normalizedPayload = {
-      ...payload,
-      country: String(payload.country ?? '').toUpperCase()
+      name: String(payload.name ?? '').trim(),
+      country: String(payload.country ?? '').toUpperCase().trim(),
+      industry: String(payload.industry ?? '').trim(),
+      taxId: String(payload.taxId ?? '').trim(),
+      ...(initialDocuments.length ? { initialDocuments } : {})
     };
 
     try {

@@ -2,7 +2,6 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
   IsArray,
-  IsBoolean,
   IsEnum,
   IsNotEmpty,
   IsOptional,
@@ -59,14 +58,10 @@ export class CreateBusinessDto {
   taxId!: string;
 
   @ApiPropertyOptional({
-    default: false,
-    description: 'Flag used by risk scoring to determine missing required documentation'
+    type: [CreateBusinessDocumentDto],
+    description:
+      'Optional initial documents. Required set for full documentation: tax_certificate, incorporation_certificate, insurance_policy'
   })
-  @IsOptional()
-  @IsBoolean()
-  hasRequiredDocument?: boolean;
-
-  @ApiPropertyOptional({ type: [CreateBusinessDocumentDto] })
   @IsOptional()
   @IsArray()
   @ArrayMaxSize(10)

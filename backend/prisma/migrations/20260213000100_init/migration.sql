@@ -5,7 +5,7 @@ CREATE TYPE "BusinessStatus" AS ENUM ('pending', 'in_review', 'approved', 'rejec
 CREATE TYPE "UserRole" AS ENUM ('admin', 'viewer');
 
 -- CreateEnum
-CREATE TYPE "DocumentType" AS ENUM ('incorporation_certificate', 'tax_certificate', 'bank_statement', 'shareholder_registry', 'other');
+CREATE TYPE "DocumentType" AS ENUM ('incorporation_certificate', 'tax_certificate', 'insurance_policy', 'bank_statement', 'shareholder_registry', 'other');
 
 -- CreateTable
 CREATE TABLE "User" (

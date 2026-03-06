@@ -10,8 +10,8 @@ describe('RiskScoreService', () => {
   it('should calculate max risk when all high-risk conditions match', () => {
     const score = service.calculate({
       country: 'VE',
-      industry: 'crypto',
-      hasRequiredDocument: false
+      industry: 'construction',
+      isDocumentationComplete: false
     });
 
     expect(score).toBe(90);
@@ -21,7 +21,7 @@ describe('RiskScoreService', () => {
     const score = service.calculate({
       country: 'US',
       industry: 'retail',
-      hasRequiredDocument: true
+      isDocumentationComplete: true
     });
 
     expect(score).toBeGreaterThanOrEqual(0);
@@ -32,13 +32,13 @@ describe('RiskScoreService', () => {
     const withDoc = service.calculate({
       country: 'US',
       industry: 'retail',
-      hasRequiredDocument: true
+      isDocumentationComplete: true
     });
 
     const withoutDoc = service.calculate({
       country: 'US',
       industry: 'retail',
-      hasRequiredDocument: false
+      isDocumentationComplete: false
     });
 
     expect(withoutDoc - withDoc).toBe(20);
